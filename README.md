@@ -27,4 +27,5 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir ../build-NIGUILib/Release --output-on
 ```
 
 Profiles: `profiles/linux_gcc_11_release`, `profiles/macos_arm_clang_17_release`, `profiles/windows_msvc_18_release`
-(on Windows the build folder is `../build-NIGUILib`). The build folder is next to the checkout.
+(on Windows the build folder is `../build-NIGUILib`). The build folder is next to the checkout. On Linux, run
+`patchelf --set-rpath '$ORIGIN' *.so*` in `../build-NIGUILib/Release/lib` before the tests, as CI does.

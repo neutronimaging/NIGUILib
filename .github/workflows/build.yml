@@ -83,6 +83,14 @@ jobs:
       shell: bash
       run: conan build . --profile:all ${{ matrix.profile }} --build=missing
 
+      # Linux: the executables' runpath ($ORIGIN/../lib) applies only to their direct dependencies; the copied
+      # dependency libraries (e.g. libtiff -> libjpeg.so.9) find each other through $ORIGIN, as in imagingsuite and NICoreLib
+    - name: Amend shared libraries runpaths
+      if: ${{ runner.os == 'Linux' }}
+      working-directory: ${{ matrix.build_root }}/lib
+      shell: bash
+      run: patchelf --set-rpath '$ORIGIN' *.so*
+
       # offscreen: no display on the runners
     - name: Test
       id: tests
