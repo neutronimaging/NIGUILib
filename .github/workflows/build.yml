@@ -1,0 +1,112 @@
+# Builds the NIGUILib Qt libraries against the NICoreLib Conan package and runs the Qt Test unit tests (ctest)
+# on Windows, Linux and macOS. No Conan package and no upload yet (roadmap #D2: how a package declares Qt).
+name: Build
+
+env:
+  CONAN_HOME: ${{ github.workspace }}/Cache/ # Used by the built-in GH cache action to cache conan dependencies
+  CMAKE_POLICY_VERSION_MINIMUM: 3.5 # armadillo 12.6.4 does not configure with CMake 4 otherwise (when built from source)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - 'main'
+  push:
+    branches:
+      - 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: NIGUILib on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      # The runners and profiles of NICoreLib and imagingsuite, so the prebuilt nicorelib binaries on Cloudsmith match:
+      # 1. Windows Server 2025, MSVC 2026 (VS 18)
+      # 2. Ubuntu 22.04, GCC 11
+      # 3. macOS 15 arm64, Apple Clang 17 (Xcode 16.4)
+      matrix:
+        include:
+          - os: windows-2025
+            profile: profiles/windows_msvc_18_release
+            build_root: build-NIGUILib
+          - os: ubuntu-22.04
+            profile: profiles/linux_gcc_11_release
+            build_root: build-NIGUILib/Release
+          - os: macos-15
+            profile: profiles/macos_arm_clang_17_release
+            build_root: build-NIGUILib/Release
+
+    steps:
+    - name: Checkout NIGUILib source code
+      uses: actions/checkout@v6
+      with:
+        path: NIGUILib
+
+      # Qt as in imagingsuite (not a Conan package, roadmap #D2); the action puts Qt's bin folder on PATH (Windows DLLs)
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.10.3'
+        dir: '${{ github.workspace }}'
+        install-deps: 'true'
+        modules: 'qtcharts'
+
+    - name: Set QTPATH environment variable
+      shell: bash
+      run: echo "QTPATH=${{ env.QT_ROOT_DIR }}" >> "$GITHUB_ENV"
+
+    - name: Conan installation
+      uses: turtlebrowser/get-conan@main
+
+    - name: Restore Conan cache
+      id: conan-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ env.CONAN_HOME }}
+        key: conan-niguilib-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('NIGUILib/conanfile.py', 'NIGUILib/profiles/**', 'NIGUILib/conan-config/**') }}
+        restore-keys: |
+          conan-niguilib-${{ matrix.os }}-${{ runner.arch }}-
+
+      # Remotes (nicorelib-release, nicorelib-devel, ConanCenter) and the compatibility plugin (MSVC 195);
+      # after the cache restore, which would otherwise bring back older ones
+    - name: Install Conan configuration
+      shell: bash
+      run: conan config install NIGUILib/conan-config
+
+    - name: Build with Conan
+      id: build
+      working-directory: NIGUILib
+      shell: bash
+      run: conan build . --profile:all ${{ matrix.profile }} --build=missing
+
+      # offscreen: no display on the runners
+    - name: Test
+      id: tests
+      working-directory: ${{ matrix.build_root }}
+      shell: bash
+      env:
+        QT_QPA_PLATFORM: offscreen
+      run: ctest --output-on-failure
+
+    - name: Clean Conan package build folders
+      if: ${{ !cancelled() && steps.conan-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success' }}
+      shell: bash
+      run: conan cache clean "*"
+
+    - name: Save Conan cache
+      if: ${{ !cancelled() && steps.conan-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success' }}
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ env.CONAN_HOME }}
+        key: ${{ steps.conan-cache.outputs.cache-primary-key }}
+
+    - name: Archive test results
+      if: ${{ failure() && steps.tests.outcome == 'failure' }}
+      uses: actions/upload-artifact@v6
+      with:
+        name: NIGUILib-${{ runner.os }}-${{ runner.arch }}-test-results
+        path: ${{ matrix.build_root }}/Testing

@@ -18,7 +18,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Charts )
 message("Using Qt${QT_VERSION_MAJOR}")
 
 include_directories(
-    ../../../GUI/qt/QtAddons
+    ../QtAddons
     Qt6Widgets_INCLUDE_DIRS/QtCharts
     )
 

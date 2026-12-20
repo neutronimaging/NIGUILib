@@ -1,0 +1,17 @@
+[settings]
+os=Linux
+arch=x86_64
+build_type=Release
+compiler=gcc
+compiler.version=11
+compiler.cppstd=20
+compiler.libcxx=libstdc++11
+[options]
+# Build OpenBLAS kernels for all x86_64 CPUs with runtime selection instead of only the
+# build host (host detection fails with gcc 11 on AVX-512 runners, and host-tuned
+# binaries in wheels/installers may crash on older CPUs).
+openblas/*:dynamic_arch=True
+# OpenBLAS compiles its non-kernel code (LAPACK, drivers) for TARGET, which defaults to the CPU of
+# the build machine even with DYNAMIC_ARCH: a package built (and cached) on an AVX-512 runner then
+# crashes with SIGILL on a runner without AVX-512. Pin an AVX2 baseline, as NICoreLib's conanfile does.
+openblas/*:target=HASWELL
