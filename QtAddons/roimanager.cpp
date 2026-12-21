@@ -197,7 +197,7 @@ void ROIManager::on_button_deleteROI_clicked()
         return ;
     }
 
-    foreach(QListWidgetItem * item, items)
+    for (QListWidgetItem *item : std::as_const(items))
     {
         ROIListItem * roiItem = dynamic_cast<ROIListItem *>(item);
         viewer->clear_rectangle(roiItem->roi.getID());

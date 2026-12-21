@@ -31,7 +31,7 @@ SetGrayLevelsDlg::SetGrayLevelsDlg(QWidget *parent) :
 
     QVector<QPointF> cumhist;
     double cumsum=0.0;
-    foreach (QPointF p, hist) {
+    for (const QPointF &p : std::as_const(hist)) {
         histMin = qMin(histMin, p.y());
         histMax = qMax(histMax, p.y());
         cumsum+= p.y();
@@ -43,7 +43,7 @@ SetGrayLevelsDlg::SetGrayLevelsDlg(QWidget *parent) :
     double c99lo=0.005*cumsum;
     double c99hi=0.995*cumsum;
 
-    foreach (QPointF p, cumhist) {
+    for (const QPointF &p : std::as_const(cumhist)) {
         q95lo=p.y() <= c95lo ? p.x() : q95lo;
         q95hi=p.y() <= c95hi ? p.x() : q95hi;
         q99lo=p.y() <= c99lo ? p.x() : q99lo;
