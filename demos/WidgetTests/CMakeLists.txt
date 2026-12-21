@@ -13,13 +13,6 @@ find_package(QT NAMES Qt6 COMPONENTS Widgets Charts PrintSupport REQUIRED)
 
 # Demo program for QtAddons, QtModuleConfigure and ReaderGUI (not a unit test; not installed)
 
-include_directories(
-    ../../../GUI/qt/QtAddons
-    ../../../GUI/qt/QtModuleConfigure
-    ../ReaderGUI
-    Qt6Widgets_INCLUDE_DIRS/QtCharts
-    )
-
 set(PROJECT_SOURCES
         main.cpp
         mainwindow.cpp

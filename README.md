@@ -13,6 +13,17 @@ from [imagingsuite](https://github.com/neutronimaging/imagingsuite):
 
 Unit tests: `UnitTests/testQtAddons` (Qt Test).
 
+Demo programs in `demos`, to try the widgets by hand (not installed):
+
+| Demo | Shows |
+|---|---|
+| `WidgetTests` | image viewer, plotter, ROI widgets, logger, module chain and reader widgets |
+| `ImagingTests` | pixel size dialog (`QtImaging`) |
+| `PlotTests` | plot widget with curves, legend and cursors (`QtAddons`) |
+
+They are built with the libraries into the `bin` folder of the build (on Windows `bin/Release`); switch them off with
+`-o "&:with_demos=False"` (CMake: `BUILD_DEMOS=OFF`).
+
 ## Build
 
 The core libraries (kipl, ModuleConfig, ReaderConfig, ImagingAlgorithms) come from the

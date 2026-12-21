@@ -18,8 +18,8 @@ class NIGUILibRecipe(ConanFile):
     url = "https://github.com/neutronimaging/NIGUILib"
     license = "GPL-3.0-only"   # LICENSE, as imagingsuite, where the code comes from
     settings = "os", "compiler", "build_type", "arch"
-    options = {"with_tests": [True, False]}
-    default_options = {"*:shared": True, "with_tests": True}
+    options = {"with_tests": [True, False], "with_demos": [True, False]}
+    default_options = {"*:shared": True, "with_tests": True, "with_demos": True}
 
     def configure(self):
         # Dependency options as in NICoreLib's conanfile.py: the prebuilt binaries of nicorelib and its
@@ -63,6 +63,7 @@ class NIGUILibRecipe(ConanFile):
         CMakeDeps(self).generate()
         tc = CMakeToolchain(self, generator="Ninja")
         tc.cache_variables["BUILD_TESTS"] = bool(self.options.with_tests)
+        tc.cache_variables["BUILD_DEMOS"] = bool(self.options.with_demos)
         tc.generate()
         VirtualRunEnv(self).generate()
 

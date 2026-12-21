@@ -24,9 +24,9 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     ui->setupUi(this);
     kipl::logging::Logger::addLogTarget(dynamic_cast<kipl::logging::LogWriter *>(logdlg));
-    connect(ui->TestButton,SIGNAL(clicked()),this,SLOT(TestClicked()));
-    connect(ui->PlotButton,SIGNAL(clicked()),this,SLOT(PlotClicked()));
-    connect(ui->GetModulesButton,SIGNAL(clicked()),this,SLOT(GetModulesClicked()));
+    connect(ui->TestButton,&QPushButton::clicked,this,&MainWindow::TestClicked);
+    connect(ui->PlotButton,&QPushButton::clicked,this,&MainWindow::PlotClicked);
+    connect(ui->GetModulesButton,&QPushButton::clicked,this,&MainWindow::GetModulesClicked);
 
     connect(ui->roiWidget,&QtAddons::ROIWidget::getROIClicked,this,&MainWindow::on_roiwidget_getROIclicked);
     connect(ui->roiWidget,&QtAddons::ROIWidget::valueChanged,this,&MainWindow::on_roiwidget_valueChanged);
@@ -180,7 +180,7 @@ void MainWindow::on_button_ListAllROIs_clicked()
     std::ostringstream msg;
     msg<<"All ROIs";
 
-    foreach (kipl::base::RectROI roi, roilist) {
+    for (auto & roi : roilist) {
         msg<<std::endl;
         auto coord = roi.box();
         msg<<roi.label()<<" ("<<roi.getID()
@@ -199,7 +199,7 @@ void MainWindow::on_button_ListSelectedROIs_clicked()
     std::ostringstream msg;
     msg<<"Selected ROIs";
 
-    foreach (kipl::base::RectROI roi, roilist) {
+    for (auto & roi : roilist) {
         msg<<std::endl;
         auto coord=roi.box();
         msg<<roi.label()<<" ("<<roi.getID()
