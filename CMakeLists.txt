@@ -31,6 +31,8 @@ find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts PrintSupport)
 if(BUILD_TESTS)
   find_package(Qt6 REQUIRED COMPONENTS Test)
 endif()
+# No Qt foreach/Q_FOREACH: use range-based for (with std::as_const on non-const Qt containers).
+add_compile_definitions(QT_NO_FOREACH)
 
 # Core libraries from the NICoreLib package. The libraries link the plain names, as in imagingsuite.
 # Their headers are ordinary include directories (-I), as in imagingsuite's NICoreLib mode: imported ones would be
