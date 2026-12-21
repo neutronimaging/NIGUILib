@@ -32,14 +32,14 @@ ModuleChainConfiguratorWidget::ModuleChainConfiguratorWidget(QWidget *parent) :
     m_MainBox.addLayout(&m_ParameterBox);
     BuildParameterManager();
 
-    connect(&m_ModuleAdd,SIGNAL(clicked()),this,SLOT(on_Button_ModuleAdd()));
-    connect(&m_ModuleDelete,SIGNAL(clicked()),this,SLOT(on_Button_ModuleDelete()));
-    connect(&m_ModuleConfigure,SIGNAL(clicked()),this,SLOT(on_Button_ConfigureModule()));
+    connect(&m_ModuleAdd, &QPushButton::clicked, this, &ModuleChainConfiguratorWidget::on_Button_ModuleAdd);
+    connect(&m_ModuleDelete, &QPushButton::clicked, this, &ModuleChainConfiguratorWidget::on_Button_ModuleDelete);
+    connect(&m_ModuleConfigure, &QPushButton::clicked, this, &ModuleChainConfiguratorWidget::on_Button_ConfigureModule);
 
-    connect(&m_ParameterAdd,SIGNAL(clicked()),this,SLOT(on_Button_ParameterAdd()));
-    connect(&m_ParameterDelete,SIGNAL(clicked()),this,SLOT(on_Button_ParameterDelete()));
+    connect(&m_ParameterAdd, &QPushButton::clicked, this, &ModuleChainConfiguratorWidget::on_Button_ParameterAdd);
+    connect(&m_ParameterDelete, &QPushButton::clicked, this, &ModuleChainConfiguratorWidget::on_Button_ParameterDelete);
 
-    connect(&m_ModuleListView,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),this,SLOT(on_Selected_Module(QListWidgetItem*,QListWidgetItem*)));
+    connect(&m_ModuleListView, &QListWidget::currentItemChanged, this, &ModuleChainConfiguratorWidget::on_Selected_Module);
 
     show();
 }

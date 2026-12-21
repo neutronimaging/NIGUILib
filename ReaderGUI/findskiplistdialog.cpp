@@ -38,9 +38,9 @@ FindSkipListDialog::FindSkipListDialog(QWidget *parent) :
     ui->skip_spin_x1->setValue(10);
     ui->skip_spin_y1->setValue(10);
 
-    connect(ui->skip_spin_expnumproj,SIGNAL(valueChanged(int)),SLOT(ChangedNumberOfProjections(int)));
+    connect(ui->skip_spin_expnumproj, &QSpinBox::valueChanged, this, &FindSkipListDialog::ChangedNumberOfProjections);
  //   connect(ui->skip_button_getdoselist,SIGNAL(clicked()),SLOT(LoadDoseList()));
-    connect(ui->skip_button_getroi,SIGNAL(clicked()),SLOT(GetROI()));
+    connect(ui->skip_button_getroi, &QPushButton::clicked, this, &FindSkipListDialog::GetROI);
 
 
 }

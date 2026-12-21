@@ -31,16 +31,16 @@ ReaderConfigListWidget::ReaderConfigListWidget(QWidget *parent) :
 
     m_ListWidget_loaders = new QListWidget();
     m_ListWidget_loaders->setDragDropMode(QAbstractItemView::InternalMove);
-    connect(m_ListWidget_loaders,SIGNAL(itemDoubleClicked(QListWidgetItem*)),this,SLOT(on_Selected_Loader_doubleclicked(QListWidgetItem *)));
+    connect(m_ListWidget_loaders, &QListWidget::itemDoubleClicked, this, &ReaderConfigListWidget::on_Selected_Loader_doubleclicked);
     layout->addWidget(m_ListWidget_loaders);
 
     QHBoxLayout *buttonLayout = new QHBoxLayout;
     QPushButton *addButton = new QPushButton("+");
-    connect(addButton,SIGNAL(clicked()),this,SLOT(on_Button_AddLoader_clicked()));
+    connect(addButton, &QPushButton::clicked, this, &ReaderConfigListWidget::on_Button_AddLoader_clicked);
     QPushButton *removeButton = new QPushButton("-");
-    connect(removeButton,SIGNAL(clicked()),this,SLOT(on_Button_RemoveLoader_clicked()));
+    connect(removeButton, &QPushButton::clicked, this, &ReaderConfigListWidget::on_Button_RemoveLoader_clicked);
     QPushButton *clearButton = new QPushButton("Clear");
-    connect(clearButton,SIGNAL(clicked()),this,SLOT(on_Button_ClearLoaders_clicked()));
+    connect(clearButton, &QPushButton::clicked, this, &ReaderConfigListWidget::on_Button_ClearLoaders_clicked);
     buttonLayout->addWidget(addButton);
     buttonLayout->addWidget(removeButton);
     buttonLayout->addWidget(clearButton);

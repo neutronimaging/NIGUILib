@@ -60,9 +60,9 @@ AddModuleDialog::AddModuleDialog(QWidget * parent) :
     m_Layout_Controls.addWidget(&m_Button_OK);
     setFixedHeight(sizeHint().height());
 
-    connect(&m_Button_OK,     SIGNAL(clicked()), this, SLOT(accept()));
-    connect(&m_Button_Cancel, SIGNAL(clicked()), this, SLOT(reject()));
-    connect(&m_Button_Browse, SIGNAL(clicked()), this, SLOT(on_change_objectfile()));
+    connect(&m_Button_OK,     &QPushButton::clicked, this, &AddModuleDialog::accept);
+    connect(&m_Button_Cancel, &QPushButton::clicked, this, &AddModuleDialog::reject);
+    connect(&m_Button_Browse, &QPushButton::clicked, this, &AddModuleDialog::on_change_objectfile);
 
     m_sApplicationPath = QCoreApplication::applicationDirPath().toStdString();
     kipl::strings::filenames::CheckPathSlashes(m_sApplicationPath, true);

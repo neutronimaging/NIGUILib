@@ -34,12 +34,12 @@ Plotter::Plotter(QWidget *parent)
     zoomInButton = new QToolButton(this);
     zoomInButton->setText("+");
     zoomInButton->adjustSize();
-    connect(zoomInButton, SIGNAL(clicked()), this, SLOT(zoomIn()));
+    connect(zoomInButton, &QToolButton::clicked, this, &Plotter::zoomIn);
 
     zoomOutButton = new QToolButton(this);
     zoomOutButton->setText("-");
     zoomOutButton->adjustSize();
-    connect(zoomOutButton, SIGNAL(clicked()), this, SLOT(zoomOut()));
+    connect(zoomOutButton, &QToolButton::clicked, this, &Plotter::zoomOut);
 
     setPlotSettings(PlotSettings());
 }
