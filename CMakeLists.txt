@@ -6,6 +6,7 @@ cmake_minimum_required(VERSION 3.30)
 project(NIGUILib LANGUAGES CXX)
 
 option(BUILD_TESTS "Build the Qt Test unit tests" ON)
+option(BUILD_DEMOS "Build the demo programs WidgetTests, ImagingTests and PlotTests" ON)
 
 if(NOT DEFINED CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 20)
@@ -86,4 +87,8 @@ add_subdirectory(ReaderGUI)
 
 if(BUILD_TESTS)
   add_subdirectory(UnitTests/testQtAddons)
+endif()
+
+if(BUILD_DEMOS)
+  add_subdirectory(demos)
 endif()
