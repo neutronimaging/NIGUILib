@@ -3,7 +3,8 @@ cmake_minimum_required(VERSION 3.30)
 # NIGUILib: the Qt GUI libraries of the neutron imaging tools (QtAddons, QtImaging, QtModuleConfigure,
 # ReaderGUI), moved here with their history from imagingsuite (roadmap #P2). They use the core libraries
 # (kipl, ModuleConfig, ReaderConfig, ImagingAlgorithms) from the NICoreLib Conan package.
-project(NIGUILib LANGUAGES CXX)
+# The version is taken from the git tags (conanfile.py set_version); this one is only the fallback while there is no tag.
+project(NIGUILib VERSION 0.1.0 LANGUAGES CXX)
 
 option(BUILD_TESTS "Build the Qt Test unit tests" ON)
 option(BUILD_DEMOS "Build the demo programs WidgetTests, ImagingTests and PlotTests" ON)
@@ -29,6 +30,10 @@ set(CMAKE_FIND_PACKAGE_PREFER_CONFIG TRUE)
 
 # Charts and PrintSupport: QtAddons links them publicly; finding them here declares them for every consumer.
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts PrintSupport)
+# Set by conanfile.py (option qt_version): the package records the Qt version it was built with
+if(NIGUILIB_QT_VERSION AND NOT Qt6_VERSION VERSION_EQUAL NIGUILIB_QT_VERSION)
+  message(FATAL_ERROR "Qt ${NIGUILIB_QT_VERSION} expected (Conan option qt_version), found Qt ${Qt6_VERSION} (${Qt6_DIR})")
+endif()
 if(BUILD_TESTS)
   find_package(Qt6 REQUIRED COMPONENTS Test)
 endif()

@@ -40,3 +40,23 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir ../build-NIGUILib/Release --output-on
 Profiles: `profiles/linux_gcc_11_release`, `profiles/macos_arm_clang_17_release`, `profiles/windows_msvc_18_release`
 (on Windows the build folder is `../build-NIGUILib`). The build folder is next to the checkout. On Linux, run
 `patchelf --set-rpath '$ORIGIN' *.so*` in `../build-NIGUILib/Release/lib` before the tests, as CI does.
+
+## Conan package
+
+```bash
+export QTPATH=~/Qt/6.10.3/macos
+conan create . -pr:a profiles/macos_arm_clang_17_release --build=missing
+```
+
+creates `niguilib/<version>` in the local Conan cache (libraries and headers, without tests and demos) and builds
+`test_package` against it. In a project that uses it:
+
+```cmake
+find_package(NIGUILib REQUIRED)
+target_link_libraries(myapp PRIVATE niguilib::QtAddons niguilib::ReaderGUI)
+```
+
+The targets are `niguilib::QtAddons`, `niguilib::QtImaging`, `niguilib::QtModuleConfigure` and `niguilib::ReaderGUI`.
+They bring the NICoreLib targets and Qt. Qt itself is not a Conan package: `find_package(NIGUILib)` looks for it in
+`QTPATH` or `CMAKE_PREFIX_PATH` and stops if its version is not the one the package was built with (Conan option
+`qt_version`, default 6.10.3).

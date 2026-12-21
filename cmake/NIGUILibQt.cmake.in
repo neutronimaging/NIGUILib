@@ -1,0 +1,20 @@
+# Part of the niguilib Conan package, included by find_package(NIGUILib): Qt is not a Conan package, so this file
+# finds the Qt installation (QTPATH or CMAKE_PREFIX_PATH) and links it to the niguilib targets. The application and
+# all its GUI libraries share one Qt, which must have the version niguilib was built with (Conan option qt_version).
+set(NIGUILIB_QT_VERSION "@QT_VERSION@")
+if(DEFINED ENV{QTPATH})
+  file(TO_CMAKE_PATH "$ENV{QTPATH}/lib/cmake" _niguilib_qt_dir)
+  list(APPEND CMAKE_PREFIX_PATH "${_niguilib_qt_dir}")
+  unset(_niguilib_qt_dir)
+endif()
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts PrintSupport)
+if(NOT Qt6_VERSION VERSION_EQUAL NIGUILIB_QT_VERSION)
+  message(FATAL_ERROR "niguilib was built with Qt ${NIGUILIB_QT_VERSION}, but Qt ${Qt6_VERSION} was found (${Qt6_DIR}). "
+                      "Use Qt ${NIGUILIB_QT_VERSION}, or the niguilib package with the option qt_version=${Qt6_VERSION}.")
+endif()
+
+target_link_libraries(niguilib::QtAddons INTERFACE Qt6::Core Qt6::Widgets Qt6::Charts Qt6::PrintSupport)
+foreach(_niguilib_lib IN ITEMS QtImaging QtModuleConfigure ReaderGUI)
+  target_link_libraries(niguilib::${_niguilib_lib} INTERFACE Qt6::Core Qt6::Widgets)
+endforeach()
+unset(_niguilib_lib)
