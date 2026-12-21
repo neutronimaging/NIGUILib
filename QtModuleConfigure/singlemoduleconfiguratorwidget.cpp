@@ -44,7 +44,7 @@ SingleModuleConfiguratorWidget::SingleModuleConfiguratorWidget(QWidget *parent) 
     m_ButtonConfigure.setText(tr("Configure"));
     m_ButtonConfigure.setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
 
-    connect(&m_ButtonConfigure, SIGNAL(clicked()),this,SLOT(on_ButtonConfigure_Clicked()));
+    connect(&m_ButtonConfigure, &QPushButton::clicked, this, &SingleModuleConfiguratorWidget::on_ButtonConfigure_Clicked);
 
     show();
 
