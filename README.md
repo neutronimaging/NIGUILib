@@ -60,3 +60,15 @@ The targets are `niguilib::QtAddons`, `niguilib::QtImaging`, `niguilib::QtModule
 They bring the NICoreLib targets and Qt. Qt itself is not a Conan package: `find_package(NIGUILib)` looks for it in
 `QTPATH` or `CMAKE_PREFIX_PATH` and stops if its version is not the one the package was built with (Conan option
 `qt_version`, default 6.10.3).
+
+### Prebuilt packages (Cloudsmith)
+
+CI uploads the package for the three profiles to [Cloudsmith](https://cloudsmith.com):
+
+| Conan remote | Contents |
+|---|---|
+| `https://conan.cloudsmith.io/neutronimaging/niguilib-release/` | releases (tags `v*`) |
+| `https://conan.cloudsmith.io/neutronimaging/niguilib-devel/` | development versions from `main` (`X.Y.Z-dev.N+g<commit>`) |
+
+A project that uses `niguilib` also needs the remote `nicorelib-release` (NICoreLib and its dependencies, see
+`conan-config/remotes.json`).
