@@ -45,7 +45,9 @@ class NIGUILibRecipe(ConanFile):
         """Package version from the git tags, as in NICoreLib (a release is a tag vX.Y[.Z]):
           * on a tag:                    v1.2.0           -> 1.2.0
           * N commits after the tag:     v1.2.0-65-gabc12 -> 1.2.1-dev.65+gabc12 (a pre-release),
-          * no git or no tag:            project(NIGUILib VERSION ...) in CMakeLists.txt.
+          * no tag yet, N commits:       project(NIGUILib VERSION 0.1.0) in CMakeLists.txt
+                                                          -> 0.1.0-dev.N+gabc12 (a pre-release, never a release name),
+          * no git (source archive):     the version in CMakeLists.txt.
         `conan create . --version x.y.z` overrides all of this."""
         if self.version:
             return
@@ -67,6 +69,13 @@ class NIGUILibRecipe(ConanFile):
             # The recipe alone, e.g. on a Conan server: the version comes from the package reference
             return
         self.version = re.search(r"project\(NIGUILib VERSION ([0-9.]+)", load(self, cmakelists)).group(1)
+        try:
+            git = Git(self, folder=self.recipe_folder)
+            count = git.run("rev-list --count HEAD").strip()
+            commit = git.run("rev-parse --short HEAD").strip()
+        except Exception:
+            return
+        self.version += f"-dev.{count}+g{commit}"
 
     def config_options(self):
         # As a package (the recipe in the Conan cache, without the checkout) only the libraries are built:

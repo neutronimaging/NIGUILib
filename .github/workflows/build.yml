@@ -1,6 +1,6 @@
 # Builds the NIGUILib Qt libraries against the NICoreLib Conan package and runs the Qt Test unit tests (ctest)
-# on Windows, Linux and macOS. Then creates the
-# Conan package and builds test_package against it. No upload yet.
+# on Windows, Linux and macOS. Then creates the Conan package, builds test_package against it and, for main and
+# tags v*, uploads it to Cloudsmith.
 name: Build
 
 env:
@@ -9,15 +9,24 @@ env:
 
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload the Conan package to Cloudsmith (niguilib-devel; a tag run uploads to niguilib-release)'
+        type: boolean
+        default: false
   pull_request:
     branches:
       - 'main'
   push:
     branches:
       - 'main'
+    tags:
+      - 'v*'
 
+# id-token: GitHub's OIDC token, exchanged for a short-lived Cloudsmith token by the upload steps
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
@@ -85,6 +94,11 @@ jobs:
       shell: bash
       run: conan config install NIGUILib/conan-config
 
+      # The restored cache holds the niguilib packages of earlier runs; only this run's package may be uploaded
+    - name: Remove earlier niguilib packages from the cache
+      shell: bash
+      run: conan remove "niguilib/*" --confirm
+
     - name: Build with Conan
       id: build
       working-directory: NIGUILib
@@ -128,6 +142,54 @@ jobs:
       with:
         path: ${{ env.CONAN_HOME }}
         key: ${{ steps.conan-cache.outputs.cache-primary-key }}
+
+      # Cloudsmith workspace neutronimaging, repositories niguilib-release (tags v*) and niguilib-devel (main). Only
+      # after the tests and the package passed; never for pull requests. OIDC: service account niguilib-ci, provider
+      # with the claim repository = neutronimaging/NIGUILib; no stored key. Only niguilib itself is uploaded: NICoreLib
+      # and the dependency binaries ConanCenter lacks are in nicorelib-release.
+    - name: Choose Conan upload target
+      id: upload-target
+      if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.package.outcome == 'success' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.upload) }}
+      working-directory: NIGUILib
+      shell: bash
+      run: |
+        version=$(conan inspect . | sed -n 's/^version: //p' | tr -d '\r')
+        if [[ "$GITHUB_REF" == refs/tags/v* ]]; then repo=niguilib-release; else repo=niguilib-devel; fi
+        # Releases only in niguilib-release, development versions only in niguilib-devel
+        if [[ -z "$version" ]] ||
+           [[ $repo == niguilib-release && "$version" == *-dev.* ]] ||
+           [[ $repo == niguilib-devel && "$version" != *-dev.* && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          echo "::error::version '$version' does not belong in $repo"
+          exit 1
+        fi
+        # A push to main whose commit has a release tag already: the tag's own run uploads it
+        if [[ $repo == niguilib-devel && "$version" != *-dev.* ]]; then
+          echo "Release version $version on main: uploaded by the run of its tag"
+          exit 0
+        fi
+        echo "repo=$repo" >> "$GITHUB_OUTPUT"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "Upload target: niguilib/$version -> $repo"
+
+    - name: Cloudsmith token (OIDC)
+      if: ${{ steps.upload-target.outputs.repo != '' }}
+      uses: cloudsmith-io/cloudsmith-cli-action@v3
+      with:
+        oidc-namespace: neutronimaging
+        oidc-service-slug: niguilib-ci
+        export-auth-token: 'true'
+
+    - name: Upload Conan package
+      if: ${{ steps.upload-target.outputs.repo != '' }}
+      shell: bash
+      env:
+        REPO: ${{ steps.upload-target.outputs.repo }}
+        VERSION: ${{ steps.upload-target.outputs.version }}
+      run: |
+        conan remote add --force cloudsmith "https://conan.cloudsmith.io/neutronimaging/$REPO/"
+        conan remote login cloudsmith "$CLOUDSMITH_USERNAME" -p "$CLOUDSMITH_API_KEY"
+        conan upload "niguilib/$VERSION#latest:*" --remote cloudsmith --confirm
+        conan remote remove cloudsmith
 
     - name: Archive test results
       if: ${{ failure() && steps.tests.outcome == 'failure' }}
