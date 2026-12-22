@@ -42,6 +42,12 @@ jobs:
             build_root: build-NIGUILib/Release
 
     steps:
+      # Keep LF line endings on Windows (as in NICoreLib): the exported recipe and sources must be byte-identical on all
+      # platforms, or the Windows job creates a different recipe revision of the same version.
+    - name: No line-ending conversion
+      shell: bash
+      run: git config --global core.autocrlf false
+
     - name: Checkout NIGUILib source code
       uses: actions/checkout@v6
       with:
