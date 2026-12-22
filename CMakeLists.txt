@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.30)
 # ReaderGUI), moved here with their history from imagingsuite (roadmap #P2). They use the core libraries
 # (kipl, ModuleConfig, ReaderConfig, ImagingAlgorithms) from the NICoreLib Conan package.
 # The version is taken from the git tags (conanfile.py set_version); this one is only the fallback while there is no tag.
-project(NIGUILib VERSION 0.1.0 LANGUAGES CXX)
+project(NIGUILib VERSION 4.6.0 LANGUAGES CXX)
 
 option(BUILD_TESTS "Build the Qt Test unit tests" ON)
 option(BUILD_DEMOS "Build the demo programs WidgetTests, ImagingTests and PlotTests" ON)

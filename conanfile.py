@@ -45,8 +45,8 @@ class NIGUILibRecipe(ConanFile):
         """Package version from the git tags, as in NICoreLib (a release is a tag vX.Y[.Z]):
           * on a tag:                    v1.2.0           -> 1.2.0
           * N commits after the tag:     v1.2.0-65-gabc12 -> 1.2.1-dev.65+gabc12 (a pre-release),
-          * no tag yet, N commits:       project(NIGUILib VERSION 0.1.0) in CMakeLists.txt
-                                                          -> 0.1.0-dev.N+gabc12 (a pre-release, never a release name),
+          * no tag yet, N commits:       project(NIGUILib VERSION 4.6.0) in CMakeLists.txt
+                                                          -> 4.6.0-dev.N+gabc12 (a pre-release, never a release name),
           * no git (source archive):     the version in CMakeLists.txt.
         `conan create . --version x.y.z` overrides all of this."""
         if self.version:
