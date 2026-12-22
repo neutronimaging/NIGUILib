@@ -1,5 +1,6 @@
 # Builds the NIGUILib Qt libraries against the NICoreLib Conan package and runs the Qt Test unit tests (ctest)
-# on Windows, Linux and macOS. No Conan package and no upload yet (roadmap #D2: how a package declares Qt).
+# on Windows, Linux and macOS. Then creates the
+# Conan package and builds test_package against it. No upload yet.
 name: Build
 
 env:
@@ -45,6 +46,7 @@ jobs:
       uses: actions/checkout@v6
       with:
         path: NIGUILib
+        fetch-depth: 0 # the package version comes from the git tags
 
       # Qt as in imagingsuite (not a Conan package, roadmap #D2); the action puts Qt's bin folder on PATH (Windows DLLs)
     - name: Install Qt
@@ -99,6 +101,15 @@ jobs:
       env:
         QT_QPA_PLATFORM: offscreen
       run: ctest --output-on-failure
+
+      # Conan package niguilib/<version> (libraries + headers) and test_package, which builds a program against it and
+      # uses every component (niguilib::QtAddons, ...)
+    - name: Create Conan package
+      id: package
+      if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      working-directory: NIGUILib
+      shell: bash
+      run: conan create . --profile:all ${{ matrix.profile }} --build=missing
 
     - name: Clean Conan package build folders
       if: ${{ !cancelled() && steps.conan-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success' }}
