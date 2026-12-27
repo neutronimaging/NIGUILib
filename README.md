@@ -72,3 +72,8 @@ CI uploads the package for the three profiles to [Cloudsmith](https://cloudsmith
 
 A project that uses `niguilib` also needs the remote `nicorelib-release` (NICoreLib and its dependencies, see
 `conan-config/remotes.json`).
+
+## AI declaration
+
+Parts of this repository (build system, CI, packaging, documentation and two mechanical changes of the library code) were
+made with AI assistance, see [AI-declaration.md](AI-declaration.md).
