@@ -128,6 +128,18 @@ class NIGUILibRecipe(ConanFile):
 
     def layout(self):
         cmake_layout(self, build_folder="../build-NIGUILib")
+        # `conan editable add`: where another project finds the headers and libraries in this checkout and its
+        # build folder (package_info() describes the package, which is laid out differently).
+        config_folder = self.cpp.build.bindir      # "Release" with a multi-config layout, otherwise "."
+        lib_folder = os.path.normpath(os.path.join("lib", config_folder))
+        bin_folder = os.path.normpath(os.path.join("bin", config_folder))
+        for name in self._libraries:
+            self.cpp.source.components[name].includedirs = [name]
+            self.cpp.build.components[name].libdirs = [lib_folder]
+            self.cpp.build.components[name].bindirs = [bin_folder]
+        # Written by generate()
+        self.cpp.build.set_property("cmake_build_modules", [os.path.normpath(
+            os.path.join(self.recipe_folder, self.folders.build, self._qt_module))])
 
     def generate(self):
         CMakeDeps(self).generate()
@@ -150,6 +162,8 @@ class NIGUILibRecipe(ConanFile):
                 copy(self, "*.so*", dep.cpp_info.libdirs[0], lib_folder)
                 copy(self, "*.dylib", dep.cpp_info.libdirs[0], lib_folder)
 
+        self._save_qt_module(self.build_folder)     # for `conan editable add`
+
     def build(self):
         cmake = CMake(self)
         cmake.configure()
@@ -164,8 +178,11 @@ class NIGUILibRecipe(ConanFile):
             for pattern in [f"*/lib{name}.so*", f"*/lib{name}.dylib", f"*/{name}.lib"]:
                 copy(self, pattern, self.build_folder, os.path.join(self.package_folder, "lib"), keep_path=False)
             copy(self, f"*/{name}.dll", self.build_folder, os.path.join(self.package_folder, "bin"), keep_path=False)
+        self._save_qt_module(self.package_folder)
+
+    def _save_qt_module(self, folder):
         qt_module = load(self, os.path.join(self.source_folder, "cmake", "NIGUILibQt.cmake.in"))
-        save(self, os.path.join(self.package_folder, self._qt_module),
+        save(self, os.path.join(folder, self._qt_module),
              qt_module.replace("@QT_VERSION@", str(self.options.qt_version)))
 
     _qt_module = os.path.join("lib", "cmake", "NIGUILibQt.cmake")
