@@ -63,9 +63,10 @@ automatic tests.**
 | Upload to Cloudsmith (NIGUILib#7) | GitHub Actions runs 51126799768 (branch) and 51140862055 (`main`, ac4d6af), second attempts; the first ones failed or ran before the OIDC provider was set up | development versions on `niguilib-devel`, three packages each. Used from Cloudsmith in a separate small project on macOS arm64: builds and runs |
 | Release 4.6.0 (tag `v4.6.0`, ac4d6af) | GitHub Actions run 51164691639; Cloudsmith listing (2026-12-27) | green, `tQtAddons` 1/1 on the three platforms; `niguilib/4.6.0` on `niguilib-release`, recipe revision 982fee94, packages for Linux, macOS and Windows |
 | Use in MuhRec (neutronimaging/imagingsuite#881, #882) | imagingsuite CI run 51432459047 (Linux, macOS, Windows); locally macOS arm64 | tests, reconstruction baseline and installer smoke test pass with the package on the three platforms; locally the reconstructed images are bitwise identical to those of the build with the libraries in imagingsuite. These checks run without a GUI, they show that the libraries load, not how the widgets behave |
+| Checkout used by another project (`conan editable add`, 2026-12-28) | locally macOS arm64 | imagingsuite (branch `local-checkouts`) builds with checkouts of NICoreLib and NIGUILib, MuhRec loads their libraries, reference reconstruction within tolerance; `tQtAddons` 1/1. The package is unchanged: `conan create` with `test_package` passes, same file list as 4.6.0 |
 
 **Not verified:** the widgets on Linux and Windows beyond `tQtAddons` and `test_package`; macOS x86_64 and Linux arm64;
-static libraries (the package has shared libraries only).
+static libraries (the package has shared libraries only); `conan editable` use on Linux and Windows.
 
 ## 4. Third-party code and provenance
 
@@ -109,4 +110,5 @@ The rows before 2026-12-27 were written afterwards, from the commits, the pull r
 | 2026-12-21 | 0d7d2e6 | Conan package, Qt outside Conan | package with four components, Qt version check, `test_package`, CI step | section 3, NIGUILib#5 |
 | 2026-12-22 | f0a4d4b | same recipe revision on all platforms | LF checkout on Windows | section 3, NIGUILib#6 |
 | 2026-12-22 | b75162b, 0a2d44d | upload to Cloudsmith; version 4.6.0 | upload steps in CI, version, README | section 3, NIGUILib#7 and release 4.6.0 |
-| 2026-12-27 | (this commit) | AI declaration, as in NICoreLib | `AI-declaration.md`, link in `README.md` | commit hashes, authors and trailers against the git history; CI runs against GitHub |
+| 2026-12-27 | ccbde62 | AI declaration, as in NICoreLib | `AI-declaration.md`, link in `README.md` | commit hashes, authors and trailers against the git history; CI runs against GitHub |
+| 2026-12-28 | (this commit) | test and repair the workflow with local checkouts (roadmap #D5) | `conanfile.py`: folders of the checkout in `layout()`, Qt module file also in the build folder | macOS arm64 only: imagingsuite builds with checkouts of NICoreLib and NIGUILib (`conan editable add`), `testQtAddons` passes, reference reconstruction within tolerance; `conan create` with `test_package` passes, same file list as the released 4.6.0. Linux and Windows not run |
