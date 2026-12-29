@@ -10,7 +10,7 @@ change made with AI assistance (section 6).
 | Responsible maintainer | Anders Kaestner, PSI – Laboratory for Neutron Scattering and Imaging |
 | AI system | Claude (Anthropic), used through Claude Code; models Claude Opus 5.5 and 5.6 (from the commit trailers; the serving model can differ from the configured one). One commit of May 2025 has GitHub Copilot as co-author (section 2) |
 | Period | December 2026 – (ongoing) |
-| Last updated | 2026-12-27 |
+| Last updated | 2026-12-28 |
 
 ## 1. Summary
 
@@ -111,4 +111,5 @@ The rows before 2026-12-27 were written afterwards, from the commits, the pull r
 | 2026-12-22 | f0a4d4b | same recipe revision on all platforms | LF checkout on Windows | section 3, NIGUILib#6 |
 | 2026-12-22 | b75162b, 0a2d44d | upload to Cloudsmith; version 4.6.0 | upload steps in CI, version, README | section 3, NIGUILib#7 and release 4.6.0 |
 | 2026-12-27 | ccbde62 | AI declaration, as in NICoreLib | `AI-declaration.md`, link in `README.md` | commit hashes, authors and trailers against the git history; CI runs against GitHub |
-| 2026-12-28 | (this commit) | test and repair the workflow with local checkouts (roadmap #D5) | `conanfile.py`: folders of the checkout in `layout()`, Qt module file also in the build folder | macOS arm64 only: imagingsuite builds with checkouts of NICoreLib and NIGUILib (`conan editable add`), `testQtAddons` passes, reference reconstruction within tolerance; `conan create` with `test_package` passes, same file list as the released 4.6.0. Linux and Windows not run |
+| 2026-12-28 | d763f9c | test and repair the workflow with local checkouts (roadmap #D5) | `conanfile.py`: folders of the checkout in `layout()`, Qt module file also in the build folder | macOS arm64 only: imagingsuite builds with checkouts of NICoreLib and NIGUILib (`conan editable add`), `testQtAddons` passes, reference reconstruction within tolerance; `conan create` with `test_package` passes, same file list as the released 4.6.0. Linux and Windows not run |
+| 2026-12-28 | (this commit) | remove old project files (imagingsuite roadmap #T9, step 1) | the four qmake files (`.pro`) of the unit test and the demos, which CMake builds | macOS arm64 locally: library builds, `testQtAddons` passes; the demos were not built. Linux and Windows not run |
