@@ -94,10 +94,14 @@ jobs:
       shell: bash
       run: conan config install NIGUILib/conan-config
 
-      # The restored cache holds the niguilib packages of earlier runs; only this run's package may be uploaded
-    - name: Remove earlier niguilib packages from the cache
+      # The restored cache holds the niguilib packages of earlier runs; only this run's package may be uploaded.
+      # It also holds the nicorelib version of earlier runs, which Conan prefers to a newer one on the remote as long as
+      # it is in the version range: removed too, so the package is built against the latest NICoreLib release.
+    - name: Remove earlier niguilib and nicorelib packages from the cache
       shell: bash
-      run: conan remove "niguilib/*" --confirm
+      run: |
+        conan remove "niguilib/*" --confirm
+        conan remove "nicorelib/*" --confirm
 
     - name: Build with Conan
       id: build
