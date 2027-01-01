@@ -10,7 +10,7 @@ change made with AI assistance (section 6).
 | Responsible maintainer | Anders Kaestner, PSI – Laboratory for Neutron Scattering and Imaging |
 | AI system | Claude (Anthropic), used through Claude Code; models Claude Opus 5.5 and 5.6 (from the commit trailers; the serving model can differ from the configured one). One commit of May 2025 has GitHub Copilot as co-author (section 2) |
 | Period | December 2026 – (ongoing) |
-| Last updated | 2026-12-31 |
+| Last updated | 2027-01-01 |
 
 ## 1. Summary
 
@@ -65,6 +65,8 @@ automatic tests.**
 | Use in MuhRec (neutronimaging/imagingsuite#881, #882) | imagingsuite CI run 51432459047 (Linux, macOS, Windows); locally macOS arm64 | tests, reconstruction baseline and installer smoke test pass with the package on the three platforms; locally the reconstructed images are bitwise identical to those of the build with the libraries in imagingsuite. These checks run without a GUI, they show that the libraries load, not how the widgets behave |
 | Checkout used by another project (`conan editable add`, 2026-12-28) | locally macOS arm64 | imagingsuite (branch `local-checkouts`) builds with checkouts of NICoreLib and NIGUILib, MuhRec loads their libraries, reference reconstruction within tolerance; `tQtAddons` 1/1. The package is unchanged: `conan create` with `test_package` passes, same file list as 4.6.0 |
 | Version 4.6.1 with NICoreLib 4.7.1 (2026-12-31) | locally macOS arm64 | `tQtAddons` 1/1, the three demos start without a display and still run after 5 s; `conan create` with `test_package` passes; same 52 files as 4.6.0, only the four libraries (and the manifest) differ. MuhRec (imagingsuite 011b201c) with this package: 7/7 test programs, 12/12 saved configurations, reference reconstruction bitwise identical |
+| Release 4.6.1 (tag `v4.6.1`, 65bafce) | GitHub Actions run 53013734767 | green, `tQtAddons` 1/1 on the three platforms, built with the released NICoreLib 4.7.1; `niguilib/4.6.1` uploaded to `niguilib-release`, recipe revision 8ff238fb, packages for Linux, macOS and Windows (from the log) |
+| Version 4.6.2 with NICoreLib 4.8.1 (2027-01-01) | locally macOS arm64 | `tQtAddons` 1/1, the three demos start without a display and still run after 5 s; `conan create` with `test_package` passes; same 52 files as 4.6.1, only the four libraries (and Conan's two information files) differ. imagingsuite 07cbeb9a with both packages: 144/144 tests, 12/12 saved configurations, reference reconstruction bitwise identical; MuhRec starts when the sample name of the last reconstruction is empty or has an `&`. Linux and Windows not run |
 
 **Not verified:** the widgets on Linux and Windows beyond `tQtAddons` and `test_package`; macOS x86_64 and Linux arm64;
 static libraries (the package has shared libraries only); `conan editable` use on Linux and Windows.
@@ -114,4 +116,5 @@ The rows before 2026-12-27 were written afterwards, from the commits, the pull r
 | 2026-12-27 | ccbde62 | AI declaration, as in NICoreLib | `AI-declaration.md`, link in `README.md` | commit hashes, authors and trailers against the git history; CI runs against GitHub |
 | 2026-12-28 | d763f9c | test and repair the workflow with local checkouts (roadmap #D5) | `conanfile.py`: folders of the checkout in `layout()`, Qt module file also in the build folder | macOS arm64 only: imagingsuite builds with checkouts of NICoreLib and NIGUILib (`conan editable add`), `testQtAddons` passes, reference reconstruction within tolerance; `conan create` with `test_package` passes, same file list as the released 4.6.0. Linux and Windows not run |
 | 2026-12-28 | 7681ccd | remove old project files (imagingsuite roadmap #T9, step 1) | the four qmake files (`.pro`) of the unit test and the demos, which CMake builds | macOS arm64 locally: library builds, `testQtAddons` passes; the demos were not built. Afterwards libraries, test and demos on the three platforms: GitHub Actions run 52386601877 (NIGUILib#10) |
-| 2026-12-31 | (this commit) | release 4.6.1, built against NICoreLib 4.7, before the next MuhRec release | version in `CMakeLists.txt`; CI removes `nicorelib` from the restored cache: it built against the cached 4.6.2 although newer releases exist | section 3, macOS arm64 only; Linux and Windows not run |
+| 2026-12-31 | 26b874b | release 4.6.1, built against NICoreLib 4.7, before the next MuhRec release | version in `CMakeLists.txt`; CI removes `nicorelib` from the restored cache: it built against the cached 4.6.2 although newer releases exist | section 3, macOS arm64 locally; afterwards the three platforms in the release build |
+| 2027-01-01 | (this commit) | release 4.6.2, built against NICoreLib 4.8.1, so that MuhRec gets its crash fix | version in `CMakeLists.txt` | section 3, macOS arm64 only; Linux and Windows not run |
